@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/cover/caratula_oficial.png" alt="Carátula oficial de Circo Dimensional 2" width="340"></p>
 
-**Edición de publicación v1.0.0 · © 2026 Tony C. Ware · Python / Pygame · Linux / Windows**
+**Edición cooperativa v1.1.0 (rama de pruebas) · © 2026 Tony C. Ware · Python / Pygame · Linux / Windows**
 
 > Dom se deshizo de los malditos pulpos en su anterior aventura en 48K, pero los pulpos han vuelto. El circo ahora flota por la galaxia y viaja hacia Saturno. Dom tiene un látigo láser. A veces, dos.
 
@@ -17,6 +17,14 @@
 - [**Release v1.0.0**](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.0.0): también incluye el ZIP con fuentes, manual ilustrado, atlas corregido y carátula.
 
 La compilación automática y las comprobaciones de estructura han terminado correctamente en GitHub Actions. Todavía se recomienda probar una partida completa en cada sistema.
+
+## Versión cooperativa v1.1.0 — Dom + Oli
+
+**NOVEDAD EN ESTA RAMA DE PRUEBAS:** Oli la Trapecista acompaña a Dom en una partida cooperativa simultánea. El **primer gamepad** controla a Dom y el **segundo gamepad** controla a Oli; se requieren dos pads conectados. Los controles se asignan por identificador SDL para que no se intercambien al desconectar y reconectar un mando. La partida se pausa si falta uno.
+
+Hay vidas, látigos, escudos, doble disparo e invulnerabilidad independientes. Se comparten puntuación, cronómetro, enemigos y las 25 fases. El modo individual se conserva.
+
+Consulta la [guía del cooperativo](docs/MODO_COOPERATIVO_DOM_Y_OLI.md). La Release **v1.0.0** sigue disponible, pero sus EXE y AppImage **todavía no incluyen a Oli**; no confundas esos binarios con esta rama de pruebas. Los ejecutables v1.1.0 se compilan en GitHub Actions.
 
 ## El juego
 
