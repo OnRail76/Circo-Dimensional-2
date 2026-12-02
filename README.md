@@ -10,7 +10,7 @@
 
 ## Descarga oficial de la versión cooperativa v1.1.1
 
-- [**Release v1.1.1 — Dom + Oli**](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.1.1): juego completo y fuentes, manual, atlas, carátula, AppImage Linux x86_64 y EXE Windows x64 (los ejecutables aparecen al terminar las compilaciones de GitHub Actions).
+- [**Release v1.1.1 — Dom + Oli**](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.1.1): juego completo y fuentes, manual, atlas, carátula, AppImage Linux x86_64 y EXE Windows x64 (ambos ejecutables ya compilados y publicados).
 - [Guía del cooperativo y elección de teclado/mandos](docs/MODO_COOPERATIVO_DOM_Y_OLI.md).
 - [Release clásica v1.0.0](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.0.0) conservada sin cambios.
 
@@ -59,7 +59,7 @@ El primer arranque crea un `.venv` local e instala **pygame-ce==2.5.8** desde pa
 bash CREAR_APPIMAGE_LINUX.sh
 ```
 
-**Los ejecutables de la v1.1.1 se adjuntan automáticamente a su Release oficial tras compilarse.** Los de la Release 1.0.0 no contienen a Oli. El script genera `dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage` cuando se ejecuta correctamente en Linux x86_64. Para sistemas sin FUSE, puede ayudar `APPIMAGE_EXTRACT_AND_RUN=1`.
+**El AppImage v1.1.1 ya está publicado en la Release oficial.** Los ejecutables de la Release 1.0.0 no contienen a Oli. El script genera `dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage` cuando se ejecuta correctamente en Linux x86_64. Para sistemas sin FUSE, puede ayudar `APPIMAGE_EXTRACT_AND_RUN=1`.
 
 ### Windows
 
@@ -69,7 +69,7 @@ Ejecuta `iniciar_windows.bat` con Python instalado. Para construir un **EXE aut�
 powershell -ExecutionPolicy Bypass -File tools/crear_exe_windows.ps1
 ```
 
-El resultado previsto es `dist/CircoDimensional2.exe`; **El EXE v1.1.1 se adjunta automáticamente a la Release oficial cuando termina el workflow**. El workflow [portables.yml](.github/workflows/portables.yml) permite compilar binarios para Linux y Windows usando GitHub Actions, una vez publicado el código.
+El resultado previsto es `dist/CircoDimensional2.exe`. **El EXE v1.1.1 ya está disponible en la Release oficial**. El workflow [release-v111.yml](.github/workflows/release-v111.yml) documenta la compilación automatizada de la versión publicada.
 
 ## Controles
 
@@ -130,11 +130,11 @@ python -m unittest discover -s tests -v
 python -m pytest -q
 ```
 
-**98 pruebas automatizadas superadas** en la edición v1.1.1. Se han comprobado la integridad de los ZIP/PDF y la sintaxis; no se ha ejecutado una sesión gráfica completa ni compilado el AppImage/EXE en este entorno. Los workflows son procedimientos de compilación, no certificados de funcionamiento en todos los equipos.
+**98 pruebas automatizadas superadas** en la edición v1.1.1. GitHub Actions ha compilado correctamente el AppImage y el EXE y verificado los paquetes. Aun así, se recomienda una prueba de juego con hardware real, especialmente dos mandos simultáneos.
 
 ## Publicación en GitHub
 
-Consulta [PUBLICAR_EN_GITHUB.md](PUBLICAR_EN_GITHUB.md) para crear un **repositorio nuevo** sin tocar el de Circo Dimensional 48K. Recomendación: etiqueta `v1.0.0`, Release `Circo Dimensional 2 — Edición definitiva` y adjuntos de distribución.
+**Versión estable actual: [v1.1.1](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.1.1).** La v1.0.0 se conserva únicamente como Release histórica. Los antiguos publicadores y workflows de desarrollo se han retirado de `main` para evitar recompilaciones accidentales de versiones obsoletas.
 
 ## Licencia y créditos
 
