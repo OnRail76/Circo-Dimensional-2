@@ -1,0 +1,78 @@
+name: Cooperativo Dom y Oli — v1.1.0
+
+on:
+  push:
+    branches:
+      - feature/dom-oli-coop-v1.1.0
+      - main
+    paths:
+      - 'circo/**'
+      - 'main.py'
+      - 'tests/**'
+      - '.github/workflows/cooperativo-v11.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Pruebas de lógica y dos mandos
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencias de pruebas
+        run: python -m pip install 'Pillow>=11,<13'
+      - name: Validar Python y ejecutar batería
+        run: |
+          python -m compileall -q main.py circo tests
+          python -m unittest discover -s tests -v
+
+  linux:
+    name: AppImage Linux x86_64 (v1.1)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir AppImage
+        run: bash tools/crear_appimage_linux.sh
+      - name: Verificar binario
+        run: |
+          test -s dist/Circo_Dimensional_2_v1.1.0_x86_64.AppImage
+          chmod +x dist/Circo_Dimensional_2_v1.1.0_x86_64.AppImage
+          file dist/Circo_Dimensional_2_v1.1.0_x86_64.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Circo-Dimensional-2-v1.1.0-Linux-AppImage
+          path: dist/Circo_Dimensional_2_v1.1.0_x86_64.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: EXE Windows x64 (v1.1)
+    runs-on: windows-2022
+    timeout-minutes: 40
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir EXE
+        shell: pwsh
+        run: |
+          ./tools/crear_exe_windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
+          if (!(Test-Path dist/CircoDimensional2.exe)) { throw 'EXE missing' }
+          Move-Item dist/CircoDimensional2.exe dist/Circo_Dimensional_2_v1.1.0_Windows_x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Circo-Dimensional-2-v1.1.0-Windows-EXE
+          path: dist/Circo_Dimensional_2_v1.1.0_Windows_x64.exe
+          if-no-files-found: error
