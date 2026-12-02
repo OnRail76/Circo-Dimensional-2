@@ -1,0 +1,184 @@
+name: Release v1.1.1 — Dom y Oli (Linux y Windows)
+
+on:
+  push:
+    tags:
+      - v1.1.1
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-circo-dimensional-2-v1.1.1
+  cancel-in-progress: false
+
+jobs:
+  fuentes:
+    name: Comprobar y publicar fuentes y manuales
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.1.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar el código y las 98 pruebas
+        run: |
+          python -m pip install 'Pillow>=11,<13'
+          python -m compileall -q main.py circo tests
+          python -m unittest discover -s tests -v
+      - name: Verificar arte oficial y preparar ZIP íntegro
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          from circo.config import VERSION
+          assert VERSION == '1.1.1', f'Versión incorrecta: {VERSION}'
+          required = [
+              'main.py', 'README.md', 'LICENSE', 'HISTORIA_ORIGINAL.txt',
+              'RELEASE_NOTES_v1.1.1.md', 'circo/game.py', 'circo/levels.py',
+              'assets/sprites/pulpo_espectro.png',
+              'assets/sprites/pulpo_primordial.png',
+              'assets/cover/caratula_oficial.png',
+              'docs/MODO_COOPERATIVO_DOM_Y_OLI.md',
+              'docs/MANUAL_ILUSTRADO_CIRCO_DIMENSIONAL_2_v1.0.0.pdf',
+              'docs/ATLAS_VISUAL_Y_MEMORIA_CIRCO_DIMENSIONAL_2_v1.0.0.pdf',
+          ]
+          required += [
+              f'assets/backgrounds/{n}'
+              for n in ('01_carpa_errante.png','02_circo_invertido.png',
+                        '03_jardines_saturno.png','04_teatro_fantasma.png',
+                        '05_corazon_dimensional.png')
+          ]
+          for filename in required:
+              f = Path(filename)
+              assert f.is_file() and f.stat().st_size > 0, f'Falta {filename}'
+          disallowed = {'.git','.venv','.build','dist','build',
+                        '__pycache__','.pytest_cache'}
+          files = sorted(p for p in Path('.').rglob('*')
+                         if p.is_file()
+                         and not disallowed.intersection(p.parts)
+                         and p.suffix not in {'.pyc','.orig'}
+                         and p.name != 'SHA256SUMS.txt')
+          assert len(files) >= 125, f'Paquete incompleto: {len(files)} ficheros'
+          zpath = Path('dist/release/Circo_Dimensional_2_v1.1.1_DOM_OLI_COMPLETO.zip')
+          zpath.parent.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for p in files:
+                  z.write(p,'Circo-Dimensional-2/'+p.as_posix())
+          with zipfile.ZipFile(zpath) as z:
+              assert z.testzip() is None
+          print(f'Edición v1.1.1: {len(files)} ficheros; {zpath.stat().st_size} bytes')
+          PY
+      - name: Publicar o completar Release v1.1.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip_path='dist/release/Circo_Dimensional_2_v1.1.1_DOM_OLI_COMPLETO.zip'
+          manual='docs/MANUAL_ILUSTRADO_CIRCO_DIMENSIONAL_2_v1.0.0.pdf'
+          atlas='docs/ATLAS_VISUAL_Y_MEMORIA_CIRCO_DIMENSIONAL_2_v1.0.0.pdf'
+          cover='assets/cover/caratula_oficial.png'
+          guide='docs/MODO_COOPERATIVO_DOM_Y_OLI.md'
+          if gh release view v1.1.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.1.1 "$zip_path" "$manual" "$atlas" "$cover" "$guide" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v1.1.1 "$zip_path" "$manual" "$atlas" "$cover" "$guide" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title 'Circo Dimensional 2 — v1.1.1 · DOM + OLI' \
+              --notes-file RELEASE_NOTES_v1.1.1.md --latest
+          fi
+          gh release view v1.1.1 --repo "$GITHUB_REPOSITORY" --json url,assets \
+             --jq '.url, (.assets[].name)'
+
+  linux:
+    name: AppImage Linux x86_64 — v1.1.1
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    needs: fuentes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.1.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar AppImage
+        run: bash tools/crear_appimage_linux.sh
+      - name: Comprobar formato y contenido
+        shell: bash
+        run: |
+          set -euo pipefail
+          app='dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage'
+          test -s "$app"
+          test "$(stat -c '%s' "$app")" -gt 10000000
+          chmod +x "$app"
+          file "$app"
+          "$app" --appimage-extract >/dev/null
+          test -f squashfs-root/AppRun
+          test -f squashfs-root/usr/lib/CircoDimensional2/CircoDimensional2
+          rm -rf squashfs-root
+          sha256sum "$app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Circo-Dimensional-2-v1.1.1-Linux-AppImage
+          path: dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage
+          if-no-files-found: error
+      - name: Adjuntar AppImage a la Release v1.1.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.1.1 \
+            dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+  windows:
+    name: EXE Windows x64 — v1.1.1
+    runs-on: windows-2022
+    timeout-minutes: 45
+    needs: fuentes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.1.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar EXE
+        shell: pwsh
+        run: |
+          ./tools/crear_exe_windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Fallo en PyInstaller' }
+      - name: Comprobar EXE y renombrar
+        shell: pwsh
+        run: |
+          $src = 'dist/CircoDimensional2.exe'
+          if (!(Test-Path $src)) { throw 'No se ha creado el EXE' }
+          if ((Get-Item $src).Length -lt 10000000) { throw 'EXE incompleto' }
+          $fh=[System.IO.File]::OpenRead((Resolve-Path $src).Path)
+          try {
+            if ($fh.ReadByte() -ne 77 -or $fh.ReadByte() -ne 90) {
+              throw 'Cabecera PE inválida'
+            }
+          } finally { $fh.Dispose() }
+          Move-Item $src 'dist/Circo_Dimensional_2_v1.1.1_Windows_x64.exe'
+          Get-FileHash 'dist/Circo_Dimensional_2_v1.1.1_Windows_x64.exe' -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Circo-Dimensional-2-v1.1.1-Windows-EXE
+          path: dist/Circo_Dimensional_2_v1.1.1_Windows_x64.exe
+          if-no-files-found: error
+      - name: Adjuntar EXE a la Release v1.1.1
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.1.1 dist/Circo_Dimensional_2_v1.1.1_Windows_x64.exe --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'No se ha podido adjuntar EXE' }
