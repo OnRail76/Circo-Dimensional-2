@@ -78,13 +78,20 @@ ENCOUNTERS = (
     ("EL CIRCO IMPOSIBLE", (S(69, 97, 0, -1), S(412, 99, 0, 1), S(128, 177, 1, -1), S(359, 177, 1, 1, 2, "bandana")), (P(92, 177, 199), P(303, 387, 199)), 160),
     ("TRES GIGANTES", (S(67, 92, 0, -1), S(414, 98, 0, 1), S(122, 180, 0, -1)), (P(184, 294, 165),), 163),
     ("ANTES DEL APOCALIPSIS", (S(69, 99, 0, -1), S(409, 94, 0, 1), S(118, 175, 1, -1), S(361, 166, 1, 1, 2, "bandana"), S(435, 190, 2, 1)), (P(143, 215, 191), P(266, 339, 191)), 168),
-    ("EL PULPO PRIMORDIAL", (S(81, 93, -1, -1, 4, "bandana"), S(403, 104, 0, 1), S(382, 180, 1, 1, 2, "bandana"), S(129, 185, 2, -1), S(436, 196, 2, 1)), (P(157, 218, 203), P(272, 339, 203)), 180),
+    ("EL PULPO PRIMORDIAL", (S(81, 98, -1, -1, 9, "primordial"), S(398, 127, 2, 1, 1, "espectro")), (P(157, 218, 203), P(272, 339, 203)), 210),
 )
 
 
 def make_levels() -> tuple[Level, ...]:
     levels = []
     for i, (subtitle, enemies, platforms, seconds) in enumerate(ENCOUNTERS):
+        # Aparición gradual del Pulpo Espectro a partir de Saturno.
+        if i in (10, 12, 14, 16, 18, 19, 20, 22, 23):
+            from dataclasses import replace
+            selected = next((j for j, sp in enumerate(enemies) if sp.variant == "smile" and sp.size >= 1), None)
+            if selected is not None:
+                enemies = tuple(replace(sp, variant="espectro") if j == selected else sp
+                                for j, sp in enumerate(enemies))
         title, theme = WORLD_NAMES[i // 5]
         levels.append(Level(
             title, subtitle, theme, seconds, enemies, platforms,
@@ -107,5 +114,6 @@ def validate_levels() -> None:
             assert r + 3 <= spawn.x <= WIDTH - r - 3, (number, spawn)
             assert abs(spawn.x - WIDTH / 2) >= 100, (number, spawn)
             assert spawn.direction == (-1 if spawn.x < WIDTH / 2 else 1), (number, spawn)
-            assert spawn.variant in ("smile", "bandana"), (number, spawn)
+            assert spawn.variant in ("smile", "bandana", "espectro", "primordial"), (number, spawn)
+            assert (spawn.size == -1) == (spawn.variant == "primordial"), (number, spawn)
             assert spawn.y - r >= 38 and spawn.y + r <= 263, (number, spawn)

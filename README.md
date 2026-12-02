@@ -2,27 +2,42 @@
 
 <p align="center"><img src="assets/cover/caratula_oficial.png" alt="Carátula oficial de Circo Dimensional 2" width="340"></p>
 
-**Edición de publicación v1.0.0 · © 2026 Tony C. Ware · Python / Pygame · Linux / Windows**
+**Edición cooperativa revisada v1.1.1 · © 2026 Tony C. Ware · Python / Pygame · Linux / Windows**
 
 > Dom se deshizo de los malditos pulpos en su anterior aventura en 48K, pero los pulpos han vuelto. El circo ahora flota por la galaxia y viaja hacia Saturno. Dom tiene un látigo láser. A veces, dos.
 
-**La historia original íntegra**, escrita por el autor, está en [HISTORIA_ORIGINAL.txt](HISTORIA_ORIGINAL.txt). Esta edición conserva la jugabilidad de la **v0.3.7**; el cambio a 1.0.0 corresponde a la publicación definitiva y a la documentación.
+**La historia original íntegra**, escrita por el autor, está en [HISTORIA_ORIGINAL.txt](HISTORIA_ORIGINAL.txt). El modo de un jugador conserva la jugabilidad de la **v1.0.0**. La **v1.1.0** añadió el cooperativo DOM + OLI, con asignación individual de teclado y mandos.
 
-## Descargar el juego listo para ejecutar
+## Descarga oficial de la versión cooperativa v1.1.1
 
-**Edición definitiva v1.0.0 — no necesita instalar Python ni Pygame.** Los ejecutables autónomos se generan en GitHub Actions a partir del código de la etiqueta `v1.0.0`.
+- [**Release v1.1.1 — Dom + Oli**](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.1.1): juego completo y fuentes, manual, atlas, carátula, AppImage Linux x86_64 y EXE Windows x64 (los ejecutables aparecen al terminar las compilaciones de GitHub Actions).
+- [Guía del cooperativo y elección de teclado/mandos](docs/MODO_COOPERATIVO_DOM_Y_OLI.md).
+- [Release clásica v1.0.0](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.0.0) conservada sin cambios.
 
-- **Linux x86_64 (AppImage):** [Descargar Circo_Dimensional_2_v1.0.0_x86_64.AppImage](https://github.com/OnRail76/Circo-Dimensional-2/releases/download/v1.0.0/Circo_Dimensional_2_v1.0.0_x86_64.AppImage). Descarga, marca como ejecutable y abre el juego. En distribuciones sin FUSE prueba `APPIMAGE_EXTRACT_AND_RUN=1 ./Circo_Dimensional_2_v1.0.0_x86_64.AppImage`.
-- **Windows x64 (EXE):** [Descargar Circo_Dimensional_2_v1.0.0_Windows_x64.exe](https://github.com/OnRail76/Circo-Dimensional-2/releases/download/v1.0.0/Circo_Dimensional_2_v1.0.0_Windows_x64.exe). Descarga y ejecuta el archivo.
-- [**Release v1.0.0**](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.0.0): también incluye el ZIP con fuentes, manual ilustrado, atlas corregido y carátula.
+El modo de dos jugadores permite dos pads físicos o mezclas de teclado y mando. La v1.1.1 mantiene el modo individual.
 
-La compilación automática y las comprobaciones de estructura han terminado correctamente en GitHub Actions. Todavía se recomienda probar una partida completa en cada sistema.
+## Cooperativo local DOM + OLI (v1.1.1)
+
+**Correcciones de esta revisión:** el panel selector morado del título y de pausa permanece centrado y estable al cambiar de opción. El regalo de +1 vida al terminar un mundo se entrega solo a jugadores supervivientes (1–4 vidas); **nunca resucita** a Dom u Oli cuando están a cero. La pantalla de fase superada indica quién lo recibe.
+
+La edición cooperativa añade **Oli la Trapecista** como segundo personaje.
+
+- **1 jugador:** Dom (teclado o mando 1), igual que en la v1.0.0.
+- **2 jugadores simultáneos:** Dom y Oli pueden elegir **teclado + mando, mando + teclado o dos mandos distintos** desde CONTROLES. Cada dispositivo controla exclusivamente al jugador asignado.
+- Vidas y bonus independientes, puntuación y tiempo compartidos. Cada domador tiene su propia cadencia y límite de disparos.
+- La desconexión de un mando asignado pausa la partida; al reconectar, el juego conserva el dispositivo superviviente y pide continuar manualmente.
+- Los cinco mundos y las 25 fases se conservan; en cooperativo hay más enemigos y sube ligeramente su velocidad.
+- **Pulpo Espectro** desde el tercer mundo; **Pulpo Primordial** en fase 25, con 9 impactos de resistencia, barra de energía, aviso antes de disparar, dos descargas en fase 1 y tres bolas con mayor cadencia en fase 2.
+- Más portales, halos, estrellas y efectos ambientales en los cinco mundos.
+- [Guía del modo cooperativo](docs/MODO_COOPERATIVO_DOM_Y_OLI.md).
+
+**La v1.0.0 permanece publicada sin modificaciones.** Los documentos PDF de esa versión siguen siendo válidos para el modo individual; la guía del enlace anterior explica todas las novedades del cooperativo.
 
 ## El juego
 
 Arcade de pantalla fija inspirado en la mecánica de división de enemigos de *Pang*, pero con identidad, personajes, gráficos y música propios. Dom debe eliminar pulpos saltarines con su látigo láser. Los pulpos grandes se dividen hasta desaparecer. **25 fases** repartidas entre La Carpa Errante, El Circo Invertido, Jardines de Saturno, El Teatro Fantasma y Corazón Dimensional. La fase 25 incorpora al Pulpo Primordial.
 
-- Dos modelos de pulpo PNG aprobados por el autor (sonriente y bandana), **25 paletas cromáticas** y animación de salto; el bandana resiste dos golpes, el Primordial cuatro.
+- Cuatro modelos de pulpo PNG aprobados por el autor (sonriente, bandana, Espectro y Primordial), 25 paletas cromáticas y animación de salto. Bandana resiste dos golpes; Primordial, nueve.
 - Cinco **fondos HD oficiales** ilustrados, suelo bajo Dom, plataformas luminosas, estrellas y portales de energía animados.
 - **Ocho pistas OGG originales** y nueve efectos WAV, incluidos en el repositorio.
 - Dom con 3 vidas iniciales, smileys amarillos de VIDAS, explosión cómica al morir y **2 s de invulnerabilidad** al reaparecer.
@@ -44,7 +59,7 @@ El primer arranque crea un `.venv` local e instala **pygame-ce==2.5.8** desde pa
 bash CREAR_APPIMAGE_LINUX.sh
 ```
 
-**El archivo ZIP de fuentes no contiene el AppImage; está disponible en la Release oficial.** El script genera `dist/Circo_Dimensional_2_v1.0.0_x86_64.AppImage` cuando se ejecuta correctamente en Linux x86_64. Para sistemas sin FUSE, puede ayudar `APPIMAGE_EXTRACT_AND_RUN=1`.
+**Los ejecutables de la v1.1.1 se adjuntan automáticamente a su Release oficial tras compilarse.** Los de la Release 1.0.0 no contienen a Oli. El script genera `dist/Circo_Dimensional_2_v1.1.1_x86_64.AppImage` cuando se ejecuta correctamente en Linux x86_64. Para sistemas sin FUSE, puede ayudar `APPIMAGE_EXTRACT_AND_RUN=1`.
 
 ### Windows
 
@@ -54,13 +69,13 @@ Ejecuta `iniciar_windows.bat` con Python instalado. Para construir un **EXE aut�
 powershell -ExecutionPolicy Bypass -File tools/crear_exe_windows.ps1
 ```
 
-El resultado previsto es `dist/CircoDimensional2.exe`; **el EXE precompilado se descarga desde la Release oficial**. El workflow [portables.yml](.github/workflows/portables.yml) permite compilar binarios para Linux y Windows usando GitHub Actions, una vez publicado el código.
+El resultado previsto es `dist/CircoDimensional2.exe`; **El EXE v1.1.1 se adjunta automáticamente a la Release oficial cuando termina el workflow**. El workflow [portables.yml](.github/workflows/portables.yml) permite compilar binarios para Linux y Windows usando GitHub Actions, una vez publicado el código.
 
 ## Controles
 
 | Acción | Teclado | Mando (mapeo según SDL) |
 |---|---|---|
-| Mover a Dom | `O/P`, `A/D` o flechas | Stick izquierdo o cruceta |
+| Mover a Dom u Oli | `O/P`, `A/D` o flechas, al jugador con teclado | Stick izquierdo o cruceta del mando asignado |
 | Látigo láser | `ESPACIO` | Botón principal |
 | Aceptar / jugar | `INTRO` o `ESPACIO` | Botón principal |
 | Pausar | `ESC` | START / OPTIONS |
@@ -70,7 +85,7 @@ El resultado previsto es `dist/CircoDimensional2.exe`; **el EXE precompilado se 
 | Volumen de música | `+ / -` | Menú Opciones |
 | Pantalla completa | `F11` | Teclado |
 
-Los controles exactos del mando pueden variar según el fabricante; **no se han ensayado mandos físicos en este entorno**.
+Desde **CONTROLES** en el menú, elige para J1/DOM y J2/OLI: `TECLADO`, `MANDO 1`, `MANDO 2`. No se permite asignar un mismo dispositivo a dos jugadores. Se guardan tus preferencias. Los controles exactos del mando pueden variar según fabricante; **no se han ensayado mandos físicos en este entorno**.
 
 ## Manual, atlas y material gráfico
 
@@ -89,6 +104,7 @@ Los controles exactos del mando pueden variar según el fabricante; **no se han 
 main.py                     punto de entrada
 circo/game.py               estados, interfaz, controles, bonus y partida
 circo/physics.py            física, rebotes, colisiones y división
+circo/boss.py               patrones de ataque y bolas del Primordial
 circo/levels.py             25 fases y parámetros
 circo/art.py                Dom, sprites procedimentales, HUD, plataformas, FX
 circo/backgrounds.py        carga y composición de fondos HD
@@ -114,11 +130,11 @@ python -m unittest discover -s tests -v
 python -m pytest -q
 ```
 
-**65 pruebas de código y recursos superadas en un entorno con Pillow** al preparar la edición. Se han comprobado la integridad de los ZIP/PDF y la sintaxis; no se ha ejecutado una sesión gráfica completa ni compilado el AppImage/EXE en este entorno. Los workflows son procedimientos de compilación, no certificados de funcionamiento en todos los equipos.
+**98 pruebas automatizadas superadas** en la edición v1.1.1. Se han comprobado la integridad de los ZIP/PDF y la sintaxis; no se ha ejecutado una sesión gráfica completa ni compilado el AppImage/EXE en este entorno. Los workflows son procedimientos de compilación, no certificados de funcionamiento en todos los equipos.
 
-## Publicación y mantenimiento
+## Publicación en GitHub
 
-La **[release oficial v1.0.0](https://github.com/OnRail76/Circo-Dimensional-2/releases/tag/v1.0.0)** ya está publicada y contiene el AppImage Linux, EXE Windows, fuentes, carátula, manual y atlas. Los workflows de [pruebas](.github/workflows/tests.yml) y [binarios portables](.github/workflows/portables.yml) mantienen la compilación verificable. Los scripts iniciales para crear un repositorio nuevo se retiraron por estar obsoletos. Cualquier futura revisión debe basarse en el repositorio existente y proteger la edición publicada.
+Consulta [PUBLICAR_EN_GITHUB.md](PUBLICAR_EN_GITHUB.md) para crear un **repositorio nuevo** sin tocar el de Circo Dimensional 48K. Recomendación: etiqueta `v1.0.0`, Release `Circo Dimensional 2 — Edición definitiva` y adjuntos de distribución.
 
 ## Licencia y créditos
 

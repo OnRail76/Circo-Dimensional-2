@@ -41,6 +41,10 @@ def color_for(level_index: int, variant: str) -> tuple[int, int, int]:
     """Tono del cuerpo sin alterar el modelo del personaje."""
     if not 0 <= level_index < len(STAGE_COLORS):
         raise IndexError(f"Fase inexistente: {level_index + 1}")
+    if variant == "espectro":
+        return (76, 222, 222)
+    if variant == "primordial":
+        return (252, 81, 135)
     if variant not in ("smile", "bandana"):
         raise ValueError(f"Tipo de pulpo no previsto: {variant}")
     return STAGE_COLORS[level_index][int(variant == "bandana")]

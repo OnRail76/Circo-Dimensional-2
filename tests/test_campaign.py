@@ -47,7 +47,7 @@ class CampaignTests(unittest.TestCase):
 
     def test_final_boss_only_at_end(self):
         self.assertFalse(any(sp.size == -1 for level in LEVELS[:-1] for sp in level.enemies))
-        self.assertTrue(any(sp.size == -1 and sp.hp == 4 for sp in LEVELS[-1].enemies))
+        self.assertTrue(any(sp.size == -1 and sp.hp == 9 for sp in LEVELS[-1].enemies))
 
     def test_no_initial_sprite_overlap(self):
         for number, level in enumerate(LEVELS, 1):

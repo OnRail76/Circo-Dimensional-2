@@ -1,0 +1,23 @@
+CIRCO DIMENSIONAL 2 — V1.1.1 DOM + OLI
+
+EDICION COOPERATIVA OFICIAL · © 2026 TONY C. WARE
+
+DOS JUGADORES: DOM Y OLI LA TRAPECISTA
+- Teclado + mando, mando + teclado o dos mandos USB/Bluetooth.
+- Se elige el dispositivo de cada jugador en CONTROLES.
+- Los dos jugadores tienen vidas, bonus, invulnerabilidad y disparos separados.
+- Dos nuevos modelos: PULPO ESPECTRO y PULPO PRIMORDIAL, jefe final de fase 25.
+- Más pulpos en cooperativo, portales y estrellas de fondo reforzados.
+- Selector morado del título/pausa alineado.
+- BONUS FIN DE MUNDO: +1 vida solo a jugadores supervivientes; nunca resucita
+  a un jugador eliminado con 0 vidas.
+
+LINUX: bash iniciar_linux.sh
+WINDOWS: iniciar_windows.bat
+DOCUMENTACION: README.md y docs/MODO_COOPERATIVO_DOM_Y_OLI.md
+
+PRUEBAS AUTOMATICAS: 98 pasadas.
+Se recomienda comprobar una partida gráfica completa y dos mandos físicos.
+
+RELEASE v1.1.1: el flujo GitHub Actions compilará AppImage Linux y EXE Windows
+y los añadirá a la nueva Release, preservando la v1.0.0.

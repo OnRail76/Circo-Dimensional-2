@@ -29,6 +29,8 @@ class DoubleWhipTests(unittest.TestCase):
     def make_game(self):
         g = self.game_module.Game.__new__(self.game_module.Game)
         g.state = 'PLAY'
+        g.coop_mode = False
+        g.players = []
         g.level_idx = 0
         g.player_x = 240
         g.cooldown = 0.0

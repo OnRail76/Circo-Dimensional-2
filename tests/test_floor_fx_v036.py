@@ -59,7 +59,7 @@ class FloorTests(unittest.TestCase):
     def test_five_floors_match_five_existing_worlds(self):
         self.assertEqual(set(THEMES), set(FLOOR_PALETTES))
         self.assertEqual(set(THEMES), set(BACKGROUND_FILES))
-        self.assertEqual(VERSION, '1.0.0')
+        self.assertTrue(VERSION.startswith('1.1.'))
         for i, level in enumerate(LEVELS):
             self.assertIn(level.theme, FLOOR_PALETTES)
             self.assertEqual(level.theme, list(THEMES)[i // 5])

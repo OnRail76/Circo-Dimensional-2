@@ -46,17 +46,19 @@ class Art:
         self.palette_stage = 0
         self.sprite_images = load_octopus_frames(pg, level_index=0)
         self.hero_images = {k: self.make_dom(k) for k in range(4)}
+        self.oli_images = {k: self.make_oli(k) for k in range(4)}
         # Se construyen una sola vez, sin coste de composición por fotograma.
         self.floor_images = {name: self.make_floor(name) for name in THEMES}
         self._fx_layer = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
         self._star_field = {}
         for theme_index, name in enumerate(THEMES):
             rng = random.Random(2026 + theme_index * 137)
-            # Estrellas únicas por mundo; predominan los puntos diminutos.
+            # Estrellas únicas por mundo, muy ligeras y sin saltos aleatorios
+            # durante el juego: los brillos se calculan solo con el reloj.
             self._star_field[name] = [
-                (rng.randrange(14, WIDTH - 14), rng.randrange(HUD_HEIGHT + 9, 198),
+                (rng.randrange(14, WIDTH - 14), rng.randrange(HUD_HEIGHT + 9, 199),
                  rng.random() * math.tau, rng.uniform(.7, 1.9), i % 6 == 0)
-                for i in range(38)
+                for i in range(46)
             ]
 
     def set_level_palette(self, level_index: int):
@@ -130,62 +132,93 @@ class Art:
                           (min(WIDTH - 1, x + 10), FLOOR_Y + 3))
 
     def star_glints(self, dest, theme: str, tick: float):
-        """Brillos estelares y portales visibles pero respetuosos con el HD.
+        """Portales más presentes y estrellas animadas, solo sobre el fondo.
 
-        Refuerza la atmósfera cósmica con estrellas, estelas y arcos energéticos
-        más notorios que en v0.3.6, pero sin introducir decorados extraños.
+        Los dos portales laterales mantienen siluetas estables y un halo
+        pulsante. Dos anillos en arcos y partículas orbitantes señalan que
+        hay energía dimensional, sin tapar la zona central de la acción.
+        Todos los trazos siguen siendo semitransparentes en la capa del HD.
         """
         pg = self.pg
         fx = self._fx_layer
         fx.fill((0, 0, 0, 0))
         _, _, accent, glow = THEMES[theme]
+        idx = list(THEMES).index(theme)
+
+        # Las estrellas palpitan, con cruces cortas cada cierto tiempo.
         for x, y, phase, speed, cross in self._star_field[theme]:
             light = .5 + .5 * math.sin(tick * speed * 2.0 + phase)
-            if light < .34:
+            if light < .30:
                 continue
-            alpha = round(34 + 156 * light ** 2)
+            alpha = round(38 + 161 * light ** 2)
             pg.draw.circle(fx, (*glow, alpha), (x, y), 1)
-            if light > .90:
-                pg.draw.circle(fx, (245, 249, 255, round(alpha * .42)), (x, y), 2)
-            if cross and light > .76:
-                reach = 2 if light < .92 else 3
-                pg.draw.line(fx, (*glow, round(alpha * .72)),
+            if light > .91:
+                pg.draw.circle(fx, (247, 252, 255, 66), (x, y), 2)
+            if cross and light > .75:
+                reach = 2 if light < .93 else 4
+                pg.draw.line(fx, (*glow, round(alpha * .70)),
                              (x - reach, y), (x + reach, y))
-                pg.draw.line(fx, (245, 249, 255, round(alpha * .75)),
+                pg.draw.line(fx, (246, 250, 255, round(alpha * .77)),
                              (x, y - reach), (x, y + reach))
-        # Tres estelas cortas, discretas, detrás de la acción principal.
+
+        # Tres estelas finas, desplazadas a distinta altura y velocidad.
         for i in range(3):
-            travel = (tick * (25 + i * 8) + 170 * i) % 820
-            if travel > WIDTH + 24:
+            travel = (tick * (23 + i * 7) + 171 * i) % (WIDTH + 290)
+            if travel > WIDTH + 35:
                 continue
-            x = round(travel - 46)
-            y = 42 + i * 36
-            pg.draw.line(fx, (*glow, 84), (x - 16, y - 4), (x + 1, y))
-            pg.draw.line(fx, (245, 249, 255, 42), (x - 10, y - 2), (x + 3, y + 1))
-            pg.draw.circle(fx, (232, 244, 255, 150), (x + 2, y), 1)
-        # Ecos de portal algo más visibles en los extremos. Siguen muy fuera
-        # de la zona de juego, pero ahora se leen mejor sobre el fondo HD.
-        edge = 0 if theme in ("inverted", "phantom") else WIDTH
-        cx = 18 if edge == 0 else WIDTH - 18
-        cy = 126 + list(THEMES).index(theme) * 7
-        for i in range(3):
-            r = 30 + i * 8 + 2.0 * math.sin(tick * 1.45 + i * .7)
-            rect = pg.Rect(round(cx - r), round(cy - r * 1.38),
-                           round(r * 2), round(r * 2.76))
-            phase = (tick * .34 + i * 1.85) % math.tau
-            # halo difuso
-            pg.draw.arc(fx, (*accent, 24 + i * 7), _inflate_rect(rect, 10, 14),
-                        phase + .16, phase + 1.15, 4)
-            # arco principal
-            pg.draw.arc(fx, (*accent, 66 + i * 14), rect,
-                        phase, phase + 1.04, 3)
-            # eco complementario
-            pg.draw.arc(fx, (*glow, 74 + i * 12), _inflate_rect(rect, -4, -6),
-                        phase + math.pi * .98, phase + math.pi * .98 + .90, 2)
-            # pequeño núcleo de energía
-            px = round(cx + (8 if edge == 0 else -8))
-            py = round(cy + (i - 1) * 8)
-            pg.draw.circle(fx, (*glow, 24 + i * 10), (px, py), 7 - i)
+            x = round(travel - 45)
+            y = 51 + i * 38
+            pg.draw.line(fx, (*glow, 90), (x - 17, y - 5), (x + 2, y))
+            pg.draw.line(fx, (244, 249, 255, 54), (x - 9, y - 2), (x + 3, y + 1))
+            pg.draw.circle(fx, (235, 248, 255, 166), (x + 2, y), 2)
+
+        # Los dos portales no nacen fuera de pantalla: se aprecia un 80-90 %
+        # de sus aros. La animación es lenta y nunca se convierten en objetos
+        # que bloqueen o se confundan con las plataformas.
+        for side in (-1, 1):
+            cx = 31 if side < 0 else WIDTH - 31
+            cy = 125 + idx * 5 + (6 if side > 0 else 0)
+            pulse = .5 + .5 * math.sin(tick * 1.13 + idx * .8 + side)
+            outer_r = 39 + 2 * math.sin(tick * .9 + side)
+            main = pg.Rect(round(cx - outer_r), round(cy - outer_r * 1.27),
+                           round(2 * outer_r), round(outer_r * 2.54))
+            halo = _inflate_rect(main, 14, 18)
+            inner = _inflate_rect(main, -10, -14)
+            # Halo ancho tenue, con dos arcos casi completos para conservar
+            # visible la forma del portal durante toda su rotación.
+            pg.draw.arc(fx, (*accent, round(49 + 21 * pulse)), halo,
+                        .18, math.tau - .18, 7)
+            pg.draw.arc(fx, (*glow, round(63 + 24 * pulse)), main,
+                        .10, math.tau - .15, 3)
+            pg.draw.arc(fx, (244, 252, 255, round(91 + 39 * pulse)), inner,
+                        .28, math.tau - .40, 2)
+            # Reflejos más intensos que avanzan por los anillos.
+            sweep = (tick * .57 + idx * .33 + (math.pi if side > 0 else 0)) % math.tau
+            pg.draw.arc(fx, (*accent, 180), main, sweep, sweep + 1.14, 4)
+            pg.draw.arc(fx, (*glow, 202), inner,
+                        sweep + math.pi * .78, sweep + math.pi * .78 + .92, 3)
+            # Chispas orbitantes discretas: cuatro puntos, sin tapar enemigos.
+            for k in range(4):
+                phase = tick * (.48 if side < 0 else -.42) + k * math.tau / 4 + idx
+                x = round(cx + math.cos(phase) * (outer_r - 3))
+                y = round(cy + math.sin(phase) * (outer_r * 1.27 - 4))
+                if 2 <= x < WIDTH - 2 and HUD_HEIGHT + 4 < y < FLOOR_Y - 9:
+                    pg.draw.circle(fx, (*glow, 147 + k * 12), (x, y), 2)
+                    pg.draw.circle(fx, (252, 253, 255, 108), (x, y), 1)
+
+        # Un tercer eco lejano, pequeño y traslúcido, distinto en cada mundo.
+        # Se mantiene en la zona superior, lejos del jugador y del HUD.
+        remote_x = 144 if idx % 2 == 0 else WIDTH - 144
+        remote_y = 77 + idx * 3
+        ripple = 15 + math.sin(tick * .82 + idx) * 1.6
+        small = pg.Rect(round(remote_x - ripple), round(remote_y - ripple * 1.15),
+                        round(ripple * 2), round(ripple * 2.3))
+        pg.draw.arc(fx, (*accent, 80), _inflate_rect(small, 9, 9),
+                    .22, math.tau - .30, 3)
+        pg.draw.arc(fx, (*glow, 165), small,
+                    .38 + tick * .3 % math.tau, .38 + tick * .3 % math.tau + 2.2, 2)
+        pg.draw.circle(fx, (*glow, 70), (remote_x, remote_y), 4)
+
         dest.blit(fx, (0, 0))
 
     def platforms(self, dest, platforms, theme):
@@ -278,12 +311,10 @@ class Art:
         frame = int(t * 10 + obj.x * .018) % 4
         sprite = self.sprite_images.get((obj.variant, obj.size, frame),
                                         self.octopus_images[(obj.size, frame)])
-        if obj.size == -1:
-            # Aura del jefe, también indica puntos de vida restantes.
-            rad = obj.radius + 6 + int(math.sin(t * 5) * 2)
-            pg.draw.circle(dest, (198, 65, 127), (round(obj.x), round(obj.y)), rad, 1)
-            for j in range(obj.hp):
-                pg.draw.rect(dest, (255, 188, 102), (round(obj.x - 12 + j * 7), round(obj.y - obj.radius - 9), 5, 3))
+        if obj.variant == "primordial":
+            # Silueta amenazadora, aura roja y marcas de vida cerca del cuerpo.
+            rad = obj.radius + 4 + round(2 * math.sin(t * 4))
+            pg.draw.circle(dest, (250, 69, 113), (round(obj.x), round(obj.y)), rad, 2)
         dest.blit(sprite, (round(obj.x - sprite.get_width() // 2), round(obj.y - sprite.get_height() // 2)))
 
     def make_dom(self, frame):
@@ -323,6 +354,65 @@ class Art:
             pg.draw.rect(s, (14, 18, 42), (20, 34, 7, 3))
         return s
 
+    def make_oli(self, frame):
+        """Oli la Trapecista: sprite original 32x38, cuatro poses acrobáticas.
+
+        Silueta de circo, coleta en movimiento, antifaz violeta, ojos de
+        dibujos animados, leotardo turquesa y botas fucsias. No es Dom recoloreado.
+        """
+        pg = self.pg
+        s = pg.Surface((32, 38), pg.SRCALPHA)
+        bob = 1 if frame % 2 else 0
+        ink = (22, 16, 45)
+        hair = (70, 32, 94)
+        violet = (169, 77, 208)
+        cyan = (64, 226, 218)
+        pink = (239, 96, 182)
+        skin = (243, 181, 133)
+        # Coleta alta y cabello asimétrico; cola oscila según el paso.
+        pg.draw.rect(s, ink, (5, 6 + bob, 9, 14))
+        pg.draw.polygon(s, hair, [(10, 7 + bob), (5, 8 + bob),
+                                  (2 if frame < 2 else 6, 16 + bob), (9, 14 + bob)])
+        pg.draw.rect(s, ink, (10, 4 + bob, 14, 17))
+        pg.draw.rect(s, hair, (11, 5 + bob, 12, 10))
+        pg.draw.rect(s, violet, (12, 7 + bob, 10, 3))
+        pg.draw.rect(s, skin, (11, 15 + bob, 12, 10))
+        pg.draw.rect(s, ink, (11, 17 + bob, 12, 5))
+        for x in (12, 18):
+            pg.draw.rect(s, (249, 253, 255), (x, 17 + bob, 4, 3))
+            pg.draw.rect(s, ink, (x + 2, 18 + bob, 2, 2))
+        pg.draw.rect(s, pink, (16, 22 + bob, 4, 1))
+        # Pecho y corsé de trapecista: patrón distinto a la casaca de Dom.
+        pg.draw.polygon(s, ink, [(9, 24), (23, 24), (26, 33), (6, 33)])
+        pg.draw.polygon(s, cyan, [(10, 24), (22, 24), (23, 32), (9, 32)])
+        pg.draw.line(s, violet, (10, 26), (22, 30), 2)
+        pg.draw.line(s, violet, (22, 26), (10, 30), 2)
+        pg.draw.rect(s, pink, (11, 31, 10, 2))
+        # Brazos acrobáticos, un guante elevado para lanzar látigo azul.
+        pg.draw.line(s, skin, (10, 25), (5, 19 + (frame % 2) * 3), 3)
+        pg.draw.line(s, skin, (22, 25), (27, 21 - (frame % 2) * 2), 3)
+        pg.draw.rect(s, violet, (3, 17 + (frame % 2) * 3, 4, 4))
+        pg.draw.rect(s, violet, (26, 18 - (frame % 2) * 2, 4, 4))
+        pg.draw.line(s, cyan, (27, 16), (30, 11), 2)
+        # Piernas y botas de estrella, con animación caminando.
+        pg.draw.line(s, skin, (12, 32), (11 - (frame // 2), 35), 3)
+        pg.draw.line(s, skin, (20, 32), (21 + (frame // 2), 35), 3)
+        pg.draw.rect(s, ink, (8 - (frame // 2), 34, 8, 4))
+        pg.draw.rect(s, ink, (18 + (frame // 2), 34, 8, 4))
+        pg.draw.rect(s, pink, (9 - (frame // 2), 34, 6, 3))
+        pg.draw.rect(s, pink, (19 + (frame // 2), 34, 6, 3))
+        return s
+
+    def oli(self, dest, player_x, frame, invulnerable, t, shield):
+        if invulnerable > 0 and int(t * 11) % 3 == 0:
+            return
+        s = self.oli_images[frame]
+        x, y = round(player_x) - 16, FLOOR_Y - 37
+        if shield > 0:
+            self.pg.draw.ellipse(dest, (97, 255, 213), (x - 3, y - 6, 38, 48), 2)
+            self.pg.draw.ellipse(dest, (30, 105, 117), (x - 5, y - 7, 42, 50), 1)
+        dest.blit(s, (x, y))
+
     def dom(self, dest, player_x, frame, invulnerable, t, shield):
         if invulnerable > 0 and int(t * 11) % 3 == 0:
             return
@@ -333,14 +423,15 @@ class Art:
             self.pg.draw.ellipse(dest, (23, 72, 106), (x - 5, y - 7, 42, 50), 1)
         dest.blit(s, (x, y))
 
-    def laser(self, dest, beam, tick):
+    def laser(self, dest, beam, tick, oli=False):
         pg = self.pg
         x, top = round(beam.x), round(beam.top)
         base = round(beam.bottom)
         pg.draw.line(dest, (36, 80, 134), (x - 2, top), (x - 2, base), 5)
-        pg.draw.line(dest, (81, 233, 255), (x, top), (x, base), 3)
-        pg.draw.line(dest, (255, 251, 212), (x, top), (x, base), 1)
-        pg.draw.polygon(dest, (255, 112, 194), [(x - 4, top + 5), (x, top - 5), (x + 4, top + 5)])
+        pg.draw.line(dest, (119, 255, 196) if oli else (81, 233, 255), (x, top), (x, base), 3)
+        pg.draw.line(dest, (229, 255, 255) if oli else (255, 251, 212), (x, top), (x, base), 1)
+        pg.draw.polygon(dest, (171, 126, 255) if oli else (255, 112, 194),
+                        [(x - 4, top + 5), (x, top - 5), (x + 4, top + 5)])
         for iy in range(top + 12, base, 17):
             jitter = 1 if int(tick * 26 + iy) % 2 else -1
             pg.draw.line(dest, (165, 242, 255), (x, iy), (x + jitter * 4, iy + 3))

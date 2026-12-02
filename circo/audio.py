@@ -87,7 +87,7 @@ class SoundBank:
 
     @staticmethod
     def track_for(state: str, level_idx: int) -> str | None:
-        if state in ('TITLE', 'HELP'):
+        if state in ('TITLE', 'HELP', 'CONTROLS'):
             return 'titulo'
         if state in ('GAME_OVER',):
             return None

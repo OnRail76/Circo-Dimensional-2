@@ -12,6 +12,8 @@ from .config import SIZE_RADIUS
 SPRITE_PATHS = {
     "smile": "pulpo_sonriente.png",
     "bandana": "pulpo_bandana.png",
+    "espectro": "pulpo_espectro.png",
+    "primordial": "pulpo_primordial.png",
 }
 
 
@@ -25,7 +27,7 @@ def load_octopus_frames(pg, level_index: int = 0) -> dict[tuple[str, int, int], 
     frames = {}
     for variant, filename in SPRITE_PATHS.items():
         themed = root / "fases" / f"fase_{level_index + 1:02d}_{variant}.png"
-        source_path = themed if themed.is_file() else root / filename
+        source_path = themed if variant in ("smile", "bandana") and themed.is_file() else root / filename
         source = pg.image.load(str(source_path)).convert_alpha()
         for size, radius in SIZE_RADIUS.items():
             # 4 poses de squash/stretch: movimiento de bote, sin cambiar la silueta

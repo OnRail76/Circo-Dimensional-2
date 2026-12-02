@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 TITLE = "CIRCO DIMENSIONAL 2"
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 AUTHOR = "Tony C. Ware"
 WIDTH, HEIGHT, SCALE = 480, 300, 2
 FPS = 60
@@ -23,7 +23,7 @@ STAGE_CLEAR_SECS = 2.65
 END_MIN_SECS = 3.0
 HIT_INVULN_SECS = 2.0
 DEATH_ANIMATION_SECS = 1.15
-SIZE_RADIUS = {-1: 34, 0: 25, 1: 19, 2: 13, 3: 8}
+SIZE_RADIUS = {-1: 44, 0: 25, 1: 19, 2: 13, 3: 8}
 SIZE_SPEED = {-1: 67.0, 0: 76.0, 1: 90.0, 2: 113.0, 3: 139.0}
 SIZE_GRAVITY = {-1: 465.0, 0: 535.0, 1: 580.0, 2: 655.0, 3: 725.0}
 SIZE_BOUNCE = {-1: 350.0, 0: 345.0, 1: 350.0, 2: 355.0, 3: 350.0}

@@ -101,8 +101,10 @@ def split_octopus(o: Octopus, speed_factor: float = 1.0) -> tuple[Octopus, Octop
         left_x -= shift
         right_x -= shift
     return (
-        Octopus(left_x, y, -speed, -128.0, size, grace=.12),
-        Octopus(right_x, y, +speed, -128.0, size, grace=.12),
+        Octopus(left_x, y, -speed, -128.0, size, grace=.12,
+                variant="espectro" if o.variant == "espectro" else "smile"),
+        Octopus(right_x, y, +speed, -128.0, size, grace=.12,
+                variant="espectro" if o.variant == "espectro" else "smile"),
     )
 
 
