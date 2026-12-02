@@ -46,6 +46,7 @@ class Art:
         self.palette_stage = 0
         self.sprite_images = load_octopus_frames(pg, level_index=0)
         self.hero_images = {k: self.make_dom(k) for k in range(4)}
+        self.oli_images = {k: self.make_oli(k) for k in range(4)}
         # Se construyen una sola vez, sin coste de composición por fotograma.
         self.floor_images = {name: self.make_floor(name) for name in THEMES}
         self._fx_layer = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -323,6 +324,65 @@ class Art:
             pg.draw.rect(s, (14, 18, 42), (20, 34, 7, 3))
         return s
 
+    def make_oli(self, frame):
+        """Oli la Trapecista: sprite original 32x38, cuatro poses acrobáticas.
+
+        Silueta de circo, coleta en movimiento, antifaz violeta, ojos de
+        dibujos animados, leotardo turquesa y botas fucsias. No es Dom recoloreado.
+        """
+        pg = self.pg
+        s = pg.Surface((32, 38), pg.SRCALPHA)
+        bob = 1 if frame % 2 else 0
+        ink = (22, 16, 45)
+        hair = (70, 32, 94)
+        violet = (169, 77, 208)
+        cyan = (64, 226, 218)
+        pink = (239, 96, 182)
+        skin = (243, 181, 133)
+        # Coleta alta y cabello asimétrico; cola oscila según el paso.
+        pg.draw.rect(s, ink, (5, 6 + bob, 9, 14))
+        pg.draw.polygon(s, hair, [(10, 7 + bob), (5, 8 + bob),
+                                  (2 if frame < 2 else 6, 16 + bob), (9, 14 + bob)])
+        pg.draw.rect(s, ink, (10, 4 + bob, 14, 17))
+        pg.draw.rect(s, hair, (11, 5 + bob, 12, 10))
+        pg.draw.rect(s, violet, (12, 7 + bob, 10, 3))
+        pg.draw.rect(s, skin, (11, 15 + bob, 12, 10))
+        pg.draw.rect(s, ink, (11, 17 + bob, 12, 5))
+        for x in (12, 18):
+            pg.draw.rect(s, (249, 253, 255), (x, 17 + bob, 4, 3))
+            pg.draw.rect(s, ink, (x + 2, 18 + bob, 2, 2))
+        pg.draw.rect(s, pink, (16, 22 + bob, 4, 1))
+        # Pecho y corsé de trapecista: patrón distinto a la casaca de Dom.
+        pg.draw.polygon(s, ink, [(9, 24), (23, 24), (26, 33), (6, 33)])
+        pg.draw.polygon(s, cyan, [(10, 24), (22, 24), (23, 32), (9, 32)])
+        pg.draw.line(s, violet, (10, 26), (22, 30), 2)
+        pg.draw.line(s, violet, (22, 26), (10, 30), 2)
+        pg.draw.rect(s, pink, (11, 31, 10, 2))
+        # Brazos acrobáticos, un guante elevado para lanzar látigo azul.
+        pg.draw.line(s, skin, (10, 25), (5, 19 + (frame % 2) * 3), 3)
+        pg.draw.line(s, skin, (22, 25), (27, 21 - (frame % 2) * 2), 3)
+        pg.draw.rect(s, violet, (3, 17 + (frame % 2) * 3, 4, 4))
+        pg.draw.rect(s, violet, (26, 18 - (frame % 2) * 2, 4, 4))
+        pg.draw.line(s, cyan, (27, 16), (30, 11), 2)
+        # Piernas y botas de estrella, con animación caminando.
+        pg.draw.line(s, skin, (12, 32), (11 - (frame // 2), 35), 3)
+        pg.draw.line(s, skin, (20, 32), (21 + (frame // 2), 35), 3)
+        pg.draw.rect(s, ink, (8 - (frame // 2), 34, 8, 4))
+        pg.draw.rect(s, ink, (18 + (frame // 2), 34, 8, 4))
+        pg.draw.rect(s, pink, (9 - (frame // 2), 34, 6, 3))
+        pg.draw.rect(s, pink, (19 + (frame // 2), 34, 6, 3))
+        return s
+
+    def oli(self, dest, player_x, frame, invulnerable, t, shield):
+        if invulnerable > 0 and int(t * 11) % 3 == 0:
+            return
+        s = self.oli_images[frame]
+        x, y = round(player_x) - 16, FLOOR_Y - 37
+        if shield > 0:
+            self.pg.draw.ellipse(dest, (97, 255, 213), (x - 3, y - 6, 38, 48), 2)
+            self.pg.draw.ellipse(dest, (30, 105, 117), (x - 5, y - 7, 42, 50), 1)
+        dest.blit(s, (x, y))
+
     def dom(self, dest, player_x, frame, invulnerable, t, shield):
         if invulnerable > 0 and int(t * 11) % 3 == 0:
             return
@@ -333,14 +393,15 @@ class Art:
             self.pg.draw.ellipse(dest, (23, 72, 106), (x - 5, y - 7, 42, 50), 1)
         dest.blit(s, (x, y))
 
-    def laser(self, dest, beam, tick):
+    def laser(self, dest, beam, tick, oli=False):
         pg = self.pg
         x, top = round(beam.x), round(beam.top)
         base = round(beam.bottom)
         pg.draw.line(dest, (36, 80, 134), (x - 2, top), (x - 2, base), 5)
-        pg.draw.line(dest, (81, 233, 255), (x, top), (x, base), 3)
-        pg.draw.line(dest, (255, 251, 212), (x, top), (x, base), 1)
-        pg.draw.polygon(dest, (255, 112, 194), [(x - 4, top + 5), (x, top - 5), (x + 4, top + 5)])
+        pg.draw.line(dest, (119, 255, 196) if oli else (81, 233, 255), (x, top), (x, base), 3)
+        pg.draw.line(dest, (229, 255, 255) if oli else (255, 251, 212), (x, top), (x, base), 1)
+        pg.draw.polygon(dest, (171, 126, 255) if oli else (255, 112, 194),
+                        [(x - 4, top + 5), (x, top - 5), (x + 4, top + 5)])
         for iy in range(top + 12, base, 17):
             jitter = 1 if int(tick * 26 + iy) % 2 else -1
             pg.draw.line(dest, (165, 242, 255), (x, iy), (x + jitter * 4, iy + 3))

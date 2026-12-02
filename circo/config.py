@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 TITLE = "CIRCO DIMENSIONAL 2"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 AUTHOR = "Tony C. Ware"
 WIDTH, HEIGHT, SCALE = 480, 300, 2
 FPS = 60

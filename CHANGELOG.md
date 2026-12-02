@@ -1,3 +1,9 @@
+## v1.1.0 — Cooperativo Dom + Oli
+
+- Dos jugadores con mandos SDL independientes y reconexión por ID.
+- Oli la Trapecista, sprite y látigo propios, vidas y bonus por jugador.
+- La campaña y modo individual v1.0.0 permanecen intactos.
+
 # Historial de publicación
 
 ## v1.0.0 — 2026-11-19 — Edición definitiva de GitHub

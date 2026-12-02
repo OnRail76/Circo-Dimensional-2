@@ -73,6 +73,10 @@ class DomFeatures(unittest.TestCase):
     def create_game(self):
         g = self.mod.Game.__new__(self.mod.Game)
         g.art = types.SimpleNamespace(hero_images={0: FakeImage()})
+        g.coop_mode = False
+        g.players = []
+        g.pad_slots = [None, None]
+        g.pause_resume_state = 'PLAY'
         g.audio = FakeAudio()
         g.lives = 3
         g.player_x = 240
@@ -176,12 +180,12 @@ class DomFeatures(unittest.TestCase):
         g = self.create_game()
         g.state = 'TITLE'
         g.title_selected = 0
-        self.assertEqual(g.menu_items(), ['JUGAR', 'OPCIONES', 'CONTROLES', 'SALIR'])
+        self.assertEqual(g.menu_items(), ['1 JUGADOR - DOM', '2 JUGADORES - DOM + OLI', 'OPCIONES', 'CONTROLES', 'SALIR'])
         g.navigate(-1)
-        self.assertEqual(g.title_selected, 3)
+        self.assertEqual(g.title_selected, 4)
         g.navigate(1)
         self.assertEqual(g.title_selected, 0)
-        g.title_selected = 1
+        g.title_selected = 2
         g.select_menu()
         self.assertEqual(g.state, 'OPTIONS')
         self.assertEqual(g.options_origin, 'TITLE')
